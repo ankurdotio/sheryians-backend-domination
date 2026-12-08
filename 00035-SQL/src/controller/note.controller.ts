@@ -14,6 +14,10 @@ export async function createNoteController(req: Request, res: Response, next: Ne
         throw new Error("Description is required")
     }
 
+    if(!data.user){
+        throw new Error("User is required")
+    }
+    
     const note = await noteDao.createNote(data)
 
     res.status(201).json(note)

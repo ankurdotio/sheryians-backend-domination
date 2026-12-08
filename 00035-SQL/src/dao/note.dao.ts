@@ -11,11 +11,12 @@ class NoteDao {
     /**
      * create a new note
      */
-    async createNote({ description, content }: InputNote): Promise<INote> {
+    async createNote({ description, content, user }: InputNote): Promise<INote> {
         const result = await this.db.insert(this.notes)
             .values({
                 description,
-                content
+                content,
+                user
             }).returning()
        return result[0]
     }

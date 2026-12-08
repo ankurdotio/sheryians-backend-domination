@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit"
 
 
 export default defineConfig({
-    schema: "./src/models/notes.model.ts",
+    schema: "./src/models/index.model.ts",
     out: "./drizzle",
     dialect: "postgresql",
     dbCredentials: {
