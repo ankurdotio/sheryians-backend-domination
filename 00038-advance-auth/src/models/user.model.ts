@@ -5,7 +5,9 @@ export const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 50 },
     email: { type: String, required: true, lowercase: true, trim: true, unique: true },
-    password: { type: String, required: true, select: false },
+    password: { type: String, select: false },
+    googleId: { type: String, unique: true, sparse: true },
+    avatar: { type: String },
   },
   {
     timestamps: true,
@@ -16,15 +18,16 @@ export const userSchema = new Schema(
        * @returns Whether the password matches.
        */
       comparePassword(password: string): Promise<boolean> {
-        return bcrypt.compare(password, this.password);
+        return this.password ? bcrypt.compare(password, this.password) : Promise.resolve(false);
       },
     },
   },
 );
 
 userSchema.pre("save", async function () {
-  if (this.isModified("password")) {
-    this.password = await bcrypt.hash(this.password, 10);
+  const password = this.password;
+  if (this.isModified("password") && password) {
+    this.password = await bcrypt.hash(password, 10);
   }
 });
 

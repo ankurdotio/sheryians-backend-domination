@@ -5,6 +5,8 @@ import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import { notFound } from "./middleware/notFound.middleware.js";
 import { apiRouter } from "./routes/index.routes.js";
+import passport from "./middleware/passport.middleware.js";
+
 
 export const app = express();
 
@@ -14,6 +16,9 @@ app.use(cookieParser());
 if (env.nodeEnv !== "test") {
   app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
 }
+
+app.use(passport.initialize());
+
 app.use("/api/v1", apiRouter);
 app.use(notFound);
 app.use(errorHandler);
