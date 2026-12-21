@@ -12,7 +12,9 @@ import type { LoginInput, PublicUser, RegisterInput, User } from "../types/user.
 import { AppError } from "../utils/AppError.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { REFRESH_TOKEN_TTL_SECONDS, signTokenPair, verifyRefreshToken } from "../utils/jwt.js";
+import { REFRESH_TOKEN_TTL_SECONDS, signTokenPair, verifyRefreshToken, createMagicLinkToken, verifyMagicLinkToken } from "../utils/jwt.js";
+import { sendMail } from "../utils/mailer.js";
+
 
 const COOKIE_NAME = "refreshToken";
 const cookieOptions: CookieOptions = {
@@ -122,4 +124,42 @@ export const me = asyncHandler(async (req, res) => {
 
   res.set("Cache-Control", "no-store");
   sendSuccess(res, 200, "Profile retrieved", { user: req.user });
+});
+
+
+/**
+ * Sends a magic link to the user's email for passwordless login.
+ * @param req Request with the user's email.
+ * @param res Express response.
+ * @throws {AppError} If the email is invalid or sending the magic link fails.
+ */
+export const sendMagicLink = asyncHandler(async (req, res) => {
+  const { email } = matchedData<{ email: string }>(req);
+  const token = createMagicLinkToken(email);
+  await sendMail({
+    to: email,
+    subject: "Use Link to Authenticate",
+    html: `<p>Click <a href="http://localhost:3000/api/v1/auth/magic-link/verify?token=${token}">here</a> to Authenticate.</p>`
+  });
+
+  sendSuccess(res, 200, "Magic link sent", {});
+});
+
+
+/**
+ * Verifies the magic link token and logs in the user.
+ * @param req Request with the magic link token in the query.
+ * @param res Express response.
+ * @throws {AppError} If the token is missing, invalid, expired, or the user no longer exists.
+ */
+export const verifyMagicLink = asyncHandler(async (req, res) => {
+  const { token } = matchedData<{ token: string }>(req, { locations: ["query"] });
+  const { email } = verifyMagicLinkToken(token);
+  let user = await findUserByEmail(email);
+  if (!user) user =  await createUser({
+    email,
+    name: email.toString().split("@")[0]
+  });
+
+  issueSession(res, toPublicUser(user), 200, "Login successful");
 });

@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body,query } from "express-validator";
 
 /** Validates and normalizes registration input. */
 export const registerValidator = [
@@ -14,7 +14,11 @@ export const registerValidator = [
 ];
 
 /** Validates login input without distinguishing invalid fields to the client. */
-export const loginValidator = [
+export const magicLinkValidator = [
   body("email").isString().bail().trim().isEmail().bail().toLowerCase(),
-  body("password").isString().bail().notEmpty().bail().isByteLength({ max: 72 }),
+];
+
+
+export const magicLinkVerifyValidator = [
+  query("token").isString().withMessage("Token is required").bail().trim()
 ];

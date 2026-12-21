@@ -58,3 +58,18 @@ export function verifyRefreshToken(token: string): TokenUser {
   const { id, email } = verifyToken(token, env.refreshTokenSecret);
   return { id, email };
 }
+
+export function createMagicLinkToken(email: string): string {
+  const token = jwt.sign({ email }, env.magicLinkSecret, {
+    expiresIn: "15m",
+  });
+  return token;
+}
+
+export function verifyMagicLinkToken(token: string): { email: string } {
+  const payload = jwt.verify(token, env.magicLinkSecret);
+  if (typeof payload === "string" || typeof payload.email !== "string") {
+    throw new jwt.JsonWebTokenError("Invalid magic link token claims");
+  }
+  return { email: payload.email };
+}

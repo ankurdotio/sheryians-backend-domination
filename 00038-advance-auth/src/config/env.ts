@@ -37,10 +37,20 @@ if (accessTokenSecret === refreshTokenSecret) {
   throw new Error("Access and refresh token secrets must be different");
 }
 
+const MAIL_USER = required("MAIL_USER");
+const GOOGLE_CLIENT_ID = required("GOOGLE_CLIENT_ID");
+const GOOGLE_CLIENT_SECRET = required("GOOGLE_CLIENT_SECRET");
+const GOOGLE_REFRESH_TOKEN = required("GOOGLE_REFRESH_TOKEN");
+
 export const env = Object.freeze({
   nodeEnv,
   port,
   mongoUri,
   accessTokenSecret,
   refreshTokenSecret,
+  MAIL_USER,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GOOGLE_REFRESH_TOKEN,
+  magicLinkSecret: tokenSecret("MAGIC_LINK_SECRET")
 });
