@@ -20,23 +20,17 @@ const validateNote: RequestHandler = (req, res, next) => {
     typeof body.content !== "string" ||
     !body.content.trim()
   ) {
-    res.status(400).json({ message: "title and content must be non-empty strings" });
+    res.status(400).json({
+      message: "title and content must be non-empty strings",
+      error: "Bad Request"
+    });
     return;
   }
 
   next();
 };
 
-app.param("id", (_req, res, next, id: string) => {
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    res.status(400).json({ message: "Invalid note ID" });
-    return;
-  }
-
-  next();
-});
-
-app.post("/notes", validateNote, async (req, res) => {
+app.post("/api/v1/notes", validateNote, async (req, res) => {
   const note = await Note.create({
     title: req.body.title,
     content: req.body.content,
@@ -44,12 +38,12 @@ app.post("/notes", validateNote, async (req, res) => {
   res.status(201).json(note);
 });
 
-app.get("/notes", async (_req, res) => {
+app.get("/api/v1/notes", async (_req, res) => {
   const notes = await Note.find().sort({ createdAt: -1 });
   res.json(notes);
 });
 
-app.put("/notes/:id", validateNote, async (req, res) => {
+app.put("/api/v1/notes/:id", validateNote, async (req, res) => {
   const note = await Note.findByIdAndUpdate(
     req.params.id,
     { $set: { title: req.body.title, content: req.body.content } },
@@ -64,7 +58,7 @@ app.put("/notes/:id", validateNote, async (req, res) => {
   res.json(note);
 });
 
-app.delete("/notes/:id", async (req, res) => {
+app.delete("/api/v1/notes/:id", async (req, res) => {
   const note = await Note.findByIdAndDelete(req.params.id);
 
   if (!note) {

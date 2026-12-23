@@ -26,6 +26,12 @@ npm start
 
 Check types with `npm run typecheck`.
 
+## Tests
+
+Run `npm test`. The integration tests start and stop their own temporary
+MongoDB instance; they don't use `MONGODB_URI`. The first run may need network
+access to download the MongoDB binary and can take longer than subsequent runs.
+
 ## Endpoints
 
 | Method | Path | Description |
