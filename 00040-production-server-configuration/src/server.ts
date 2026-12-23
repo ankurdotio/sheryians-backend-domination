@@ -7,12 +7,15 @@ import { logger } from './utils/logger.js';
 import morgan from 'morgan';
 import helmet from 'helmet';
 import cors from 'cors';
+import { appRateLimiter, authRateLimiter } from './utils/rate-limit.middleware.js';
 
 const app = express();
 const port = 3000;
 
 
 
+
+app.use(appRateLimiter);
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
@@ -58,6 +61,15 @@ app.get(
         }
 
         sendSuccess(res, 200, 'Welcome to the admin dashboard');
+    }),
+);
+
+
+app.get(
+    '/auth/login',
+    authRateLimiter,
+    asyncHandler((req, res) => {
+        sendSuccess(res, 200, 'Login endpoint');
     }),
 );
 
