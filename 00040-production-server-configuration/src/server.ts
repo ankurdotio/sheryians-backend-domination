@@ -5,8 +5,20 @@ import express from 'express';
 import { errorMiddleware } from './utils/error-middleware.js';
 import { logger } from './utils/logger.js';
 import morgan from 'morgan';
+import helmet from 'helmet';
+
 const app = express();
 const port = 3000;
+
+
+
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            scriptSrc: ["'self'",'https://cdn.jsdelivr.net']
+        }
+    }
+}));
 
 
 app.use(morgan("tiny", {
