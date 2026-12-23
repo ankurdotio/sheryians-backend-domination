@@ -1,12 +1,36 @@
+import { sendSuccess } from './utils/response.js';
+import { asyncHandler } from './utils/asyncHandler.js';
+import { AppError } from './utils/app-error.js';
 import express from 'express';
+import { errorMiddleware } from './utils/error-middleware.js';
 const app = express();
 const port = 3000;
 
-app.get('/', (req, res) => {
+app.get(
+  '/',
+  asyncHandler((req, res) => {
     if (req.query.debug === '1') {
-        console.log(req.url);
+      console.log(req.url);
     }
-    res.send('Hello');
-});
+    sendSuccess(res, 200, 'Hello from express server', { url: req.url });
+  }),
+);
 
-app.listen(port);
+app.get(
+  '/admin/dashboard',
+  asyncHandler((req, res) => {
+    const token = req.headers['authorization'];
+
+    if (!token) {
+      throw new AppError(401, 'Unauthorized');
+    }
+
+    sendSuccess(res, 200, 'Welcome to the admin dashboard');
+  }),
+);
+
+app.use(errorMiddleware);
+
+app.listen(port, () => {
+  console.log(`Server is running on http://localhost:${port}`);
+});
