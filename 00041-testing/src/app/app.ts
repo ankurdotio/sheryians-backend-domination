@@ -3,7 +3,7 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import mongoose from "mongoose";
 import { Note } from "../models/note.model.js";
 
-export const app = express();
+const app = express();
 
 app.use(express.json());
 
@@ -101,3 +101,6 @@ const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => 
 };
 
 app.use(errorHandler);
+
+
+export default app;
