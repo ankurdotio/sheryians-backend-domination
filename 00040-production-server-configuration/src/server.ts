@@ -6,6 +6,7 @@ import { errorMiddleware } from './utils/error-middleware.js';
 import { logger } from './utils/logger.js';
 import morgan from 'morgan';
 import helmet from 'helmet';
+import cors from 'cors';
 
 const app = express();
 const port = 3000;
@@ -15,11 +16,19 @@ const port = 3000;
 app.use(helmet({
     contentSecurityPolicy: {
         directives: {
-            scriptSrc: ["'self'",'https://cdn.jsdelivr.net']
+            scriptSrc: ["'self'", 'https://cdn.jsdelivr.net']
         }
     }
 }));
 
+
+app.use(cors({
+    origin: ["http://localhost:5173"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    maxAge: 3600
+}))
 
 app.use(morgan("tiny", {
     stream: {
